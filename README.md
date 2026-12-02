@@ -1,6 +1,6 @@
 # 📦 DataCo Smart Supply Chain & Logistics Profitability Analysis
 
-Proyek analisis data end-to-end untuk mengevaluasi efisiensi pengiriman rantai pasok (*supply chain*) dan profitabilitas finansial menggunakan dataset **DataCo Smart Supply Chain** (periode Januari 2015 – Januari 2018).
+Proyek analisis data end-to-end untuk mengevaluasi efisiensi pengiriman rantai pasok (*supply chain*) dan profitabilitas finansial menggunakan dataset [**DataCo Smart Supply Chain** (Kaggle)](https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis) (periode Januari 2015 – Januari 2018).
 
 ---
 
@@ -97,7 +97,7 @@ dataco-supply-chain-analysis/
 ├── dashboard/
 │   └── screenshot.png      # Tangkapan layar dashboard Looker Studio
 └── docs/
-    └── kesimpulan_bisnis.md# Laporan analitis & rekomendasi manajerial
+    └── kesimpulan_bisnis.md   # Laporan analitis & rekomendasi manajerial
 ```
 
 ---
@@ -108,6 +108,8 @@ Dashboard interaktif telah dipublikasikan dan dapat diakses langsung secara publ
 🔗 **[Live Interactive Dashboard - Looker Studio](https://datastudio.google.com/reporting/594a9977-9064-4861-a246-9080e7188b60)**
 
 ![Supply Chain & Profitability Dashboard](dashboard/screenshot.png)
+
+> Catatan: kontrol tanggal di screenshot memakai rentang default Looker Studio, sedangkan data aslinya berakhir **31 Januari 2018**.
 
 ### 📌 Ringkasan KPI Utama (Executive Summary)
 * **Total Sales**: **$36,8 Juta**

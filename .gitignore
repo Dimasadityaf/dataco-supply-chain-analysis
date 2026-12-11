@@ -1,21 +1,50 @@
-# Folder data mentah (berisi data sensitif & ukuran besar)
-data_raw/
-
-# File data bersih lokal uncompressed (>50 MB)
+# Data & artifacts (large files)
 dataco_clean.csv
-
-# Database lokal SQLite
+dataco.db
 *.db
-*.sqlite3
+*.csv
+*.gz
 
-# Cache Python & Jupyter Notebook
+# Python
 __pycache__/
-.ipynb_checkpoints/
 *.pyc
+*.pyo
+*.pyd
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
 
-# Environment & OS
-.env
+# Virtual environments
 .venv/
+venv/
 env/
+ENV/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
 .DS_Store
 Thumbs.db

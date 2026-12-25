@@ -1,42 +1,90 @@
-# 📦 DataCo Smart Supply Chain & Logistics Profitability Analysis
+# 📦 DataCo Supply Chain & Profitability Analysis
 
-Proyek analisis data end-to-end untuk mengevaluasi efisiensi pengiriman rantai pasok (*supply chain*) dan profitabilitas finansial menggunakan dataset [**DataCo Smart Supply Chain** (Kaggle)](https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis) (periode Januari 2015 – Januari 2018).
+Analisis 180.519 item dari 65.752 pesanan e-commerce (Januari 2015 – Januari 2018) untuk mencari penyebab keterlambatan pengiriman, sumber kerugian, dan perubahan tren penjualan. Dikerjakan dengan Python, SQL, dan Looker Studio.
 
----
+📊 **[Dashboard interaktif](https://datastudio.google.com/reporting/594a9977-9064-4861-a246-9080e7188b60)** · 📽️ **[Slide presentasi (PDF)](docs/presentasi.pdf)** · 📑 **[Laporan bisnis lengkap](docs/kesimpulan_bisnis.md)** · 🗂️ **[Dataset asli (Kaggle)](https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis)**
 
-## 📌 Latar Belakang Proyek
-Perusahaan e-commerce/retail modern menghadapi tantangan ganda: menjaga ketepatan waktu pengiriman sekaligus mempertahankan margin keuntungan yang sehat. Keterlambatan pengiriman berpotensi memicu pembatalan dan penurunan kepuasan pelanggan, sementara pemberian diskon yang tidak tepat dapat menyebabkan transaksi bernilai profit negatif.
+## 🔍 Temuan Utama
 
-Proyek ini bertujuan mengidentifikasi titik rawan keterlambatan logistik, memetakan wilayah dan kategori produk dengan profit negatif, serta mendeteksi potensi risiko transaksi mencurigakan (*fraud*).
+1. **Penjualan bulanan turun sekitar separuh karena katalog berganti, bukan karena pesanan berkurang.** Setelah 2 Oktober 2017, 32 dari 33 kategori lama tidak terjual lagi. Nilai per pesanan turun dari $664 (September 2017) menjadi $156 (Januari 2018), padahal jumlah pesanan naik.
+2. **First Class selalu terlambat karena janjinya tidak realistis.** Barang selalu tiba dalam 2 hari, sedangkan janjinya 1 hari. Dengan janji 2 hari, keterlambatan total turun dari 57,3% menjadi 41,9% pada data historis.
+3. **Diskon tidak menjelaskan item yang rugi.** Porsi item rugi 18,4% tanpa diskon dan 18,5% pada diskon 25%. Penyebabnya perlu ditelusuri lewat data biaya, bukan langsung membatasi diskon.
 
----
+**Rekomendasi utama:** pastikan penyebab pergantian katalog, ubah janji First Class menjadi 2 hari, dan tinjau ulang Second Class yang kecepatannya sama dengan Standard Class. Rekomendasi lengkap dan ukuran keberhasilannya ada di [laporan bisnis](docs/kesimpulan_bisnis.md#rekomendasi).
 
-## 🎯 Pertanyaan Bisnis (Business Questions)
+## 🖥️ Dashboard
 
-Analisis dilakukan secara bertahap menggunakan SQL dalam 4 tingkatan kompleksitas:
+[![Supply Chain & Profitability Dashboard](dashboard/screenshot.png)](https://datastudio.google.com/reporting/594a9977-9064-4861-a246-9080e7188b60)
 
-### Level 1: Dasar Logistik & Penjualan (Agregasi & Filter)
-1. **Mode Pengiriman**: Mode pengiriman mana yang memiliki persentase keterlambatan pengiriman tertinggi?
-2. **Kinerja Kategori**: Kategori produk apa yang menghasilkan volume penjualan (*Sales*) terbesar?
+> **Cara membaca:** dashboard menghitung semua pesanan, termasuk yang pengirimannya batal, sehingga keterlambatannya 54,8%. Laporan mengeluarkan pengiriman batal dan mendapat 57,3%. Data berakhir 31 Januari 2018 walaupun filter tanggal menampilkan Agustus 2018.
 
-### Level 2: Profitabilitas Wilayah & Segmen (HAVING & CASE WHEN)
-3. **Pasar & Wilayah**: Pasar (*Market*) dan wilayah (*Region*) mana yang menyumbang profit tertinggi, dan wilayah mana yang mengalami kerugian (*loss*) terbesar?
-4. **Segmen Pelanggan**: Bagaimana perbandingan kontribusi penjualan dan margin laba antara segmen *Consumer*, *Corporate*, dan *Home Office*?
+## 🎯 Pertanyaan Bisnis & Jawaban
 
-### Level 3: Tren Waktu & Pola Musiman (Fungsi Tanggal & CTE)
-5. **Tren Pendapatan & Laba**: Bagaimana pola tren penjualan dan profitabilitas bulanan sepanjang tahun 2015 hingga awal 2018?
-6. **Musiman Keterlambatan**: Apakah terdapat bulan-bulan tertentu dengan lonjakan rasio keterlambatan pengiriman (*seasonality*)?
+| No | Pertanyaan | Jawaban singkat | SQL |
+| :---: | :--- | :--- | :---: |
+| 1 | Mode pengiriman mana yang paling sering terlambat? | First Class, 95,3% dari semua item (100% tanpa pengiriman batal) | [Level 1](sql/level1_dasar.sql) |
+| 2 | Kategori apa yang penjualannya terbesar? | Fishing, $6,93 juta | [Level 1](sql/level1_dasar.sql) |
+| 3 | Pasar dan wilayah mana yang paling untung atau rugi? | Europe tertinggi ($1,17 juta). Tidak ada wilayah yang rugi | [Level 2](sql/level2_profit_wilayah.sql) |
+| 4 | Apakah margin antarsegmen berbeda? | Hampir sama, 10,6–10,9% | [Level 2](sql/level2_profit_wilayah.sql) |
+| 5 | Bagaimana tren penjualan dan laba bulanan? | Stabil sekitar $1 juta, lalu turun mulai November 2017 | [Level 3](sql/level3_tren_bulanan.sql) |
+| 6 | Apakah keterlambatan punya pola musiman? | Tidak, hanya 54,1–55,8% per bulan kalender | [Level 3](sql/level3_tren_bulanan.sql) |
+| 7 | Produk apa yang paling merugi di tiap kategori? | Hanya 3 produk yang total profitnya negatif, masing-masing 10–15 transaksi | [Level 4](sql/level4_window_function.sql) |
+| 8 | Berapa pesanan yang rugi sekaligus terlambat? | 7.678 pesanan, setara dengan yang diharapkan secara kebetulan (7.625) | [Level 4](sql/level4_window_function.sql) |
+| 9 | Berapa nilai dugaan fraud dan di mana? | $825.935, seluruhnya lewat `TRANSFER`. Tingkatnya mirip di semua pasar (2,1–2,4%) | [Level 4](sql/level4_window_function.sql) |
 
-### Level 4: Manajemen Risiko & Optimasi Produk (Window Functions & Analisis Lanjutan)
-7. **Produk Rugi per Kategori**: Produk spesifik apa saja yang menghasilkan profit paling negatif di setiap kategori produk? *(menggunakan window function `DENSE_RANK()`)*
-8. **Double Risk (Rugi & Terlambat)**: Berapa banyak pesanan yang mengalami kerugian finansial sekaligus mengalami keterlambatan pengiriman?
-9. **Deteksi Transaksi Mencurigakan**: Berapa total nilai transaksi yang berstatus `SUSPECTED_FRAUD` dan di pasar mana frekuensi fraud tertinggi terjadi?
+Query [Level 5](sql/level5_validasi_temuan.sql) menguji temuan di atas sebelum dijadikan rekomendasi.
 
----
+## 🛠️ Alat
 
-## 📊 Kamus Data (28 Kolom Terpilih)
+- **Python (Pandas):** pembersihan spasi dan format tanggal, serta pemilihan 28 dari 53 kolom, tanpa data pribadi seperti nama dan email pelanggan
+- **SQL (SQLite):** agregasi, `CASE WHEN`, CTE, CTE rekursif, dan window function
+- **Looker Studio:** dashboard interaktif
 
-Dataset mentah terdiri dari 180.519 baris dan 53 kolom. Setelah proses seleksi data dan pembersihan privasi (PII), 28 kolom kunci berikut yang digunakan:
+## 🚀 Cara Menjalankan
+
+```bash
+git clone https://github.com/Dimasadityaf/dataco-supply-chain-analysis.git
+cd dataco-supply-chain-analysis
+pip install -r requirements.txt
+python scripts/clean_data.py
+```
+
+Skrip membuat `dataco.db` (tabel `orders`) dari `data/dataco_clean.csv.gz` yang sudah tersedia di repo. Untuk mengulang pembersihan dari awal, unduh dataset Kaggle dan simpan sebagai `data_raw/DataCoSupplyChainDataset.csv` sebelum menjalankan skrip.
+
+Buka `dataco.db` dengan DB Browser for SQLite atau DBeaver, lalu jalankan file di folder `sql/`. Dengan SQLite CLI:
+
+```bash
+sqlite3 dataco.db ".read sql/level5_validasi_temuan.sql"
+```
+
+## 📁 Struktur Repositori
+
+```text
+├── data/
+│   ├── dataco_clean.csv.gz         # Dataset bersih terkompresi
+│   └── data_dictionary.csv         # Kamus data
+├── scripts/
+│   └── clean_data.py               # Pembersihan data & pembuatan database
+├── sql/
+│   ├── level1_dasar.sql            # Agregasi dasar
+│   ├── level2_profit_wilayah.sql   # Profit per wilayah & segmen
+│   ├── level3_tren_bulanan.sql     # Tren & pola musiman
+│   ├── level4_window_function.sql  # Produk rugi, risiko, fraud
+│   └── level5_validasi_temuan.sql  # Pengujian temuan & simulasi janji kirim
+├── dashboard/
+│   └── screenshot.png
+└── docs/
+    ├── kesimpulan_bisnis.md        # Laporan bisnis lengkap
+    ├── presentasi.pdf              # Slide presentasi (6 halaman)
+    └── presentasi.html             # Sumber slide
+```
+
+## ⚠️ Keterbatasan
+
+Dataset tidak memuat harga pokok, ongkos kirim, atau alasan pergantian katalog. Beberapa polanya terlalu rapi untuk data operasional biasa, sehingga sebagian mungkin disimulasikan. Rinciannya ada di [laporan bisnis](docs/kesimpulan_bisnis.md#keterbatasan).
+
+<details>
+<summary><b>📊 Kamus data (28 kolom)</b></summary>
 
 | No | Kolom (*snake_case*) | Tipe Data | Deskripsi |
 | :---: | :--- | :--- | :--- |
@@ -48,16 +96,16 @@ Dataset mentah terdiri dari 180.519 baris dan 53 kolom. Setelah proses seleksi d
 | 6 | `days_for_shipping_real` | INTEGER | Jumlah hari riil pengiriman |
 | 7 | `days_for_shipment_scheduled` | INTEGER | Target jadwal hari pengiriman |
 | 8 | `delivery_status` | TEXT | Status pengiriman (Late delivery, Shipping on time, Advance shipping, Shipping canceled) |
-| 9 | `late_delivery_risk` | INTEGER | Indikator keterlambatan (1 = Terlambat, 0 = Tepat Waktu) |
+| 9 | `late_delivery_risk` | INTEGER | Indikator keterlambatan (1 = Terlambat, 0 = Tidak terlambat atau pengiriman batal) |
 | 10 | `category_name` | TEXT | Nama kategori produk |
 | 11 | `department_name` | TEXT | Nama departemen produk |
 | 12 | `product_name` | TEXT | Nama spesifik produk |
 | 13 | `customer_id` | INTEGER | ID unik pelanggan |
 | 14 | `customer_segment` | TEXT | Segmen pelanggan (Consumer, Corporate, Home Office) |
-| 15 | `customer_country` | TEXT | Negara asal pelanggan |
+| 15 | `customer_country` | TEXT | Negara asal pelanggan (EE. UU. = Amerika Serikat, Puerto Rico) |
 | 16 | `market` | TEXT | Pasar tujuan pengiriman (Europe, LATAM, Pacific Asia, USCA, Africa) |
 | 17 | `order_region` | TEXT | Wilayah geografis pengiriman pesanan |
-| 18 | `order_country` | TEXT | Negara tujuan pesanan |
+| 18 | `order_country` | TEXT | Negara tujuan pesanan (nama dalam bahasa Spanyol sesuai sumber) |
 | 19 | `order_status` | TEXT | Status pesanan (COMPLETE, PENDING, CLOSED, CANCELED, SUSPECTED_FRAUD, dll.) |
 | 20 | `shipping_mode` | TEXT | Metode pengiriman (Standard Class, First Class, Second Class, Same Day) |
 | 21 | `order_item_quantity` | INTEGER | Jumlah kuantitas produk yang dipesan |
@@ -67,118 +115,10 @@ Dataset mentah terdiri dari 180.519 baris dan 53 kolom. Setelah proses seleksi d
 | 25 | `sales` | REAL | Total nilai kotor transaksi item (`quantity * price`) |
 | 26 | `order_item_total` | REAL | Total penerimaan bersih setelah diskon |
 | 27 | `order_profit_per_order` | REAL | Keuntungan/kerugian bersih yang dihasilkan item |
-| 28 | `order_item_profit_ratio` | REAL | Rasio profit terhadap nilai transaksi |
+| 28 | `order_item_profit_ratio` | REAL | Rasio profit terhadap penerimaan bersih (`order_item_total`) |
 
----
+</details>
 
-## 🛠️ Alat & Teknologi
-- **Bahasa Pemrograman & Pengolahan Data**: Python (Pandas)
-- **Database & Query**: SQLite
-- **Visualisasi & Business Intelligence**: Looker Studio
-- **Version Control & Dokumentasi**: Git & GitHub
+## 📄 Lisensi
 
----
-
-## 📁 Struktur Repositori
-```text
-dataco-supply-chain-analysis/
-├── README.md               # Ringkasan portofolio & temuan bisnis
-├── .gitignore              # Konfigurasi proteksi data mentah & lokal
-├── data/
-│   ├── dataco_clean.csv.gz # Dataset bersih terkompresi (untuk GitHub)
-│   └── data_dictionary.csv # Kamus data format CSV
-├── scripts/
-│   └── clean_data.py       # Skrip pembersihan & pembentukan database SQLite
-├── sql/
-│   ├── level1_dasar.sql            # Query SQL Level 1
-│   ├── level2_profit_wilayah.sql   # Query SQL Level 2
-│   ├── level3_tren_bulanan.sql     # Query SQL Level 3
-│   └── level4_window_function.sql  # Query SQL Level 4
-├── dashboard/
-│   └── screenshot.png      # Tangkapan layar dashboard Looker Studio
-└── docs/
-    └── kesimpulan_bisnis.md   # Laporan analitis & rekomendasi manajerial
-```
-
----
-
-## 🖥️ Dashboard Interaktif (Looker Studio)
-
-Dashboard interaktif telah dipublikasikan dan dapat diakses langsung secara publik melalui tautan berikut:
-🔗 **[Live Interactive Dashboard - Looker Studio](https://datastudio.google.com/reporting/594a9977-9064-4861-a246-9080e7188b60)**
-
-![Supply Chain & Profitability Dashboard](dashboard/screenshot.png)
-
-> Catatan: kontrol tanggal di screenshot memakai rentang default Looker Studio, sedangkan data aslinya berakhir **31 Januari 2018**.
-
-### 📌 Ringkasan KPI Utama (Executive Summary)
-* **Total Sales**: **$36,8 Juta**
-* **Total Profit**: **$4,0 Juta**
-* **Profit Margin**: **10,8%**
-* **Total Orders**: **65.752 Pesanan**
-* **Overall Late Delivery Rate**: **54,8%** (lebih dari separuh pesanan mengalami risiko keterlambatan)
-
-### 🔍 Komponen Visualisasi & Temuan Kunci Dashboard
-1. **Monthly Sales & Profit Trend (Jan 2015 – Jan 2018)**
-   * Menunjukkan performa penjualan dan profit bulanan yang relatif konsisten dan stabil di kisaran $1 juta/bulan dengan margin stabil ~10%. Penurunan tajam di akhir periode (Desember 2017 – Januari 2018) mencerminkan *cutoff* batas pencatatan transaksi dataset.
-2. **Profit by Market**
-   * **Europe** ($1,2 juta) dan **LATAM** ($1,1 juta) menjadi kontributor profit terbesar bagi bisnis (menyumbang >55% dari total laba), diikuti oleh **Pacific Asia** ($857,8 ribu), **USCA** ($564,3 ribu), dan **Africa** ($252,1 ribu).
-3. **Late Delivery Rate by Shipping Mode (Critical Logistics Insight)**
-   * Terdapat anomali operasional yang sangat krusial: Mode pengiriman premium **First Class** justru mengalami tingkat keterlambatan tertinggi sebesar **95,3%**, disusul **Second Class** (**76,6%**), **Same Day** (**45,7%**), dan **Standard Class** (**38,1%**). Hal ini menunjukkan adanya kegagalan SLA pada layanan berbayar lebih tinggi yang berisiko merusak kepuasan pelanggan.
-4. **10 Lowest Categories by Profit**
-   * Kategori dengan kontribusi profit paling marjinal/terendah mencakup *Strength Training* ($332,3), *CDs* ($383,8), *As Seen on TV!* ($714,4), *Books* ($883), dan *Toys* ($900,7). Kategori-kategori ini membutuhkan evaluasi inventaris atau strategi harga untuk menghindari pemborosan alokasi modal kerja.
-
----
-
-## 📑 Sintesis Analitis & Rekomendasi Bisnis
-Laporan eksekutif lengkap dengan analisis detail dan rencana aksi manajerial dapat dilihat pada dokumen:
-👉 **[Laporan Kesimpulan Bisnis & Rekomendasi Manajerial (docs/kesimpulan_bisnis.md)](docs/kesimpulan_bisnis.md)**
-
-* **Audit & Renegosiasi SLA Kurir Ekspres**: Meninjau ulang target jadwal pengiriman First Class (95,3% terlambat) dan menegosiasikan pinalti keterlambatan pada kontrak 3PL.
-* **Dynamic Discount Throttling**: Proteksi batas minimum margin (*floor margin*) pada keranjang belanja agar diskon tidak menyebabkan profit item menjadi negatif.
-* **Mitigasi Double Risk**: Mengurangi 7.678 pesanan yang menderita kombinasi rugi finansial dan keterlambatan barang.
-* **Pengetatan Filter Fraud Transaksi**: Penerapan 3D Secure & AVS khusus wilayah berisiko tinggi (Eropa & LATAM) untuk melindungi potensi kerugian hingga ~$826 ribu.
-
----
-
-## 🚀 Cara Menjalankan Proyek Secara Lokal (Reproducibility)
-
-Untuk mereproduksi analisis atau menjalankan query SQL di komputer lokal Anda:
-
-1. **Clone Repositori**:
-   ```bash
-   git clone https://github.com/Dimasadityaf/dataco-supply-chain-analysis.git
-   cd dataco-supply-chain-analysis
-   ```
-
-2. **Ekstrak Dataset Bersih**:
-   Dataset bersih terkompresi tersedia di folder `data/`:
-   ```bash
-   # Ekstrak data/dataco_clean.csv.gz menjadi dataco_clean.csv jika diperlukan
-   python -c "import gzip, shutil; shutil.copyfileobj(gzip.open('data/dataco_clean.csv.gz', 'rb'), open('dataco_clean.csv', 'wb'))"
-   ```
-
-3. **Inisialisasi Database SQLite**:
-   ```bash
-   python scripts/clean_data.py
-   ```
-   *Skrip ini akan memverifikasi dataset dan membuat database `dataco.db` beserta tabel `orders`.*
-
-4. **Jalankan Query SQL**:
-   Gunakan CLI SQLite atau ekstensi DB Browser/DBeaver untuk menjalankan skrip query di folder `sql/`:
-   * `sql/level1_dasar.sql`
-   * `sql/level2_profit_wilayah.sql`
-   * `sql/level3_tren_bulanan.sql`
-   * `sql/level4_window_function.sql`
-
----
-
-## 📈 Alur Kerja Proyek
-- [x] **Fase 0: Persiapan Proyek & Repositori Git**
-- [x] **Fase 1: Pemahaman Data & Rumusan Masalah Bisnis**
-- [x] **Fase 2: Pembersihan Data & Ekstraksi SQLite (Python)**
-- [x] **Fase 3: Eksplorasi & Analisis Data Menggunakan SQL (Level 1–4)**
-- [x] **Fase 4: Perancangan Dashboard Interaktif (Looker Studio)**
-- [x] **Fase 5: Sintesis Temuan & Rekomendasi Bisnis**
-- [x] **Fase 6: Finalisasi & Publikasi Portofolio**
-
+[MIT](LICENSE)

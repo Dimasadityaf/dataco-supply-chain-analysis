@@ -25,3 +25,12 @@ SELECT
 FROM orders
 GROUP BY strftime('%Y-%m', order_date)
 ORDER BY order_month;
+
+-- 6b. Pola musiman: rasio keterlambatan per bulan kalender (gabungan semua tahun).
+SELECT
+    strftime('%m', order_date) AS calendar_month,
+    COUNT(*) AS total_order_items,
+    ROUND(100.0 * AVG(late_delivery_risk), 2) AS late_delivery_percentage
+FROM orders
+GROUP BY calendar_month
+ORDER BY calendar_month;

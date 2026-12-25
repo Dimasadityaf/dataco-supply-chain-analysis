@@ -1,98 +1,107 @@
-# 📋 Laporan Eksekutif: Analisis Rantai Pasok & Profitabilitas DataCo
+# Laporan Bisnis: Rantai Pasok & Profitabilitas DataCo
 
-Dokumen ini menyajikan sintesis analitis menyeluruh yang menggabungkan hasil kueri SQL (Level 1–4) dan temuan visual dari **Looker Studio Dashboard** untuk mengevaluasi efisiensi logistik, performa finansial, serta mitigasi risiko bisnis pada dataset DataCo Smart Supply Chain (Januari 2015 – Januari 2018).
+**Periode data:** 1 Januari 2015 – 31 Januari 2018 · **Cakupan:** 180.519 item dari 65.752 pesanan · **Sumber angka:** query di folder [`sql/`](../sql/)
 
----
+## Ringkasan
 
-## 📌 Ringkasan Eksekutif (Executive Summary)
+1. **Penjualan bulanan turun sekitar separuh karena katalog berganti, bukan karena pesanan berkurang.** Setelah 2 Oktober 2017, kategori lama berhenti terjual dan nilai per pesanan turun dari $664 (September 2017) menjadi $156 (Januari 2018).
+2. **Keterlambatan First Class berasal dari janji yang tidak pernah bisa dipenuhi.** Barang selalu tiba dalam 2 hari, sedangkan janjinya 1 hari. Mengubah janji menjadi 2 hari menurunkan keterlambatan total dari 57,3% menjadi 41,9% pada data historis.
+3. **Diskon, wilayah, dan keterlambatan tidak menjelaskan kerugian.** Porsi item rugi tetap sekitar 18–20% di semua tingkat diskon, jadi pembatasan diskon tidak didukung sebagai solusi item rugi.
 
-Sepanjang periode operasional 2015 hingga awal 2018, DataCo mencatat total transaksi kotor (**Gross Sales**) sebesar **$36,8 Juta** dan laba bersih (**Total Profit**) sebesar **$4,0 Juta** dari **65.752 pesanan unik** (180.519 item pesanan), menghasilkan margin keuntungan rata-rata sebesar **10,8%**.
+### KPI utama
 
-Meskipun performa penjualan dan marjin keuntungan terlihat stabil secara makro, analisis mendalam mengungkapkan tiga titik kritis (*pain points*) yang mengancam kepuasan pelanggan dan efisiensi modal:
-1. **Kegagalan SLA Logistik Parah pada Layanan Premium**: Mode pengiriman *First Class* dan *Second Class* mencatat tingkat keterlambatan masing-masing **95,32%** dan **76,63%**.
-2. **Double-Risk Exposure (Rugi & Terlambat)**: Sebanyak **7.678 pesanan (11,68% dari total pesanan)** mengalami kerugian finansial sekaligus terlambat dikirim ke pelanggan.
-3. **Eksposur Fraud Signifikan**: Transaksi berstatus `SUSPECTED_FRAUD` mencapai nilai kotor **$825.934,94** (1.488 pesanan), dengan konsentrasi tertinggi di pasar Eropa dan Amerika Latin.
+| KPI | Semua pesanan | Tanpa pengiriman batal |
+| :--- | ---: | ---: |
+| Pesanan | 65.752 | 62.897 |
+| Penjualan kotor | $36,78 juta | $35,21 juta |
+| Profit | $3,97 juta | $3,81 juta |
+| Margin profit | 10,8% | 10,8% |
+| Item terlambat | 54,8% | **57,3%** |
 
----
-
-## 🔍 Temuan Kunci Berdasarkan Data
-
-### 1. Kinerja Logistik & Anomali Mode Pengiriman
-Berdasarkan analisis terhadap 180.519 baris item pesanan:
-
-| Mode Pengiriman | Total Item | Item Terlambat | Rasio Keterlambatan | Catatan Kinerja |
-| :--- | :---: | :---: | :---: | :--- |
-| **First Class** | 27.814 | 26.513 | **95,32%** | Kritis: Pelanggan membayar tarif premium namun hampir pasti terlambat |
-| **Second Class** | 35.216 | 26.987 | **76,63%** | Buruk: Lebih dari 3/4 pesanan melewati estimasi jadwal |
-| **Same Day** | 9.737 | 4.454 | **45,74%** | Cukup: Hambatan operasional pemenuhan hari yang sama |
-| **Standard Class** | 107.752 | 41.023 | **38,07%** | Paling stabil dan mendominasi volume pengiriman (59,7%) |
-| **Total / Rata-rata** | **180.519** | **98.977** | **54,83%** | Lebih dari separuh item pengiriman mengalami keterlambatan |
-
-> **Insight Operasional**: Tingginya keterlambatan pada layanan *First Class* dan *Second Class* menunjukkan bahwa target estimasi waktu pengiriman (*scheduled days*) yang dijanjikan terlalu agresif dan tidak realistis bagi mitra kurir/armada logistik.
+*Pengiriman batal* mencakup seluruh pesanan berstatus `CANCELED` dan `SUSPECTED_FRAUD`. Barangnya tidak dikirim, tetapi dataset tetap mencatat penjualan, profit, dan status "tidak terlambat". Karena itu, analisis pengiriman di laporan ini memakai kolom kanan. Dashboard memakai kolom kiri. *(Query 10)*
 
 ---
 
-### 2. Profitabilitas Wilayah & Segmen Pelanggan
-Distribusi laba dan penjualan menunjukkan kontribusi yang terkonsentrasi pada pasar-pasar tertentu:
+## Temuan 1: Katalog berganti pada Oktober 2017
 
-* **Dominasi Pasar Regional**:
-  * **Europe** menghasilkan laba terbesar (**$1,2 Juta**), dipimpin oleh *Western Europe* ($625,4 rb laba, margin 10,61%).
-  * **LATAM** menyumbang laba tertinggi kedua (**$1,1 Juta**), dengan kontributor utama *Central America* ($616,3 rb laba, margin 10,88%) dan *South America* ($335,2 rb laba, margin 11,32%).
-  * **Africa** dan kawasan tertentu seperti *Central Asia* memiliki volume transaksi lebih kecil, namun *Southern Africa* membukukan margin profit tertinggi (**13,51%**).
-* **Keseragaman Segmen Pelanggan**:
-  * Segmen **Consumer** menyumbang 51,9% total penjualan ($19,1 Juta) dan laba $2,07 Juta (margin 10,86%).
-  * Segmen **Corporate** menyumbang 30,4% total penjualan ($11,2 Juta) dan laba $1,20 Juta (margin 10,77%).
-  * Segmen **Home Office** menyumbang 17,7% total penjualan ($6,5 Juta) dan laba $0,69 Juta (margin 10,59%).
-  * *Margin laba di ketiga segmen relatif seragam (~10,6% – 10,8%)*, menandakan bahwa kebijakan penetapan harga dan struktur diskon saat ini belum dibedakan secara strategis antar segmen B2B vs B2C.
+| Bulan | Pesanan | Kategori aktif | Item per pesanan | Nilai per pesanan | Penjualan |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Sep 2017 | 1.723 | 26 | 3,01 | $664 | $1,14 juta |
+| Okt 2017 | 2.101 | 20 | 1,07 | $511 | $1,07 juta |
+| Nov 2017 | 2.055 | 8 | 1,00 | $305 | $0,63 juta |
+| Des 2017 | 2.124 | 14 | 1,00 | $237 | $0,50 juta |
+| Jan 2018 | 2.123 | 10 | 1,00 | $156 | $0,33 juta |
+
+- Dari 33 kategori yang pernah terjual sampai 2 Oktober 2017, hanya *Books* yang masih terjual sesudahnya.
+- Lima kategori terbesar (*Fishing, Cleats, Camping & Hiking, Cardio Equipment, Women's Apparel*) menyumbang 61% penjualan seluruh periode, lalu berhenti total.
+- Rata-rata penjualan bulanan turun dari $1,04 juta (Januari 2015 – September 2017) menjadi $0,49 juta (November 2017 – Januari 2018).
+- Sejak 3 Oktober 2017 ada 8.288 pesanan dari 8.288 pelanggan. Tidak satu pun pernah membeli sebelumnya.
+
+**Batas kesimpulan:** data menunjukkan *apa* yang berubah, bukan *mengapa*. Polanya juga janggal: setiap pelanggan membeli tepat satu kali dan tiap kategori baru hanya terjual pada beberapa hari. Ini bisa berarti perubahan bisnis, perubahan sistem pencatatan, atau cara dataset ini disusun. *(Query 11, 12, 13)*
+
+## Temuan 2: Janji pengiriman tidak sesuai dengan kemampuan
+
+| Mode | Janji | Rata-rata aktual | Rentang aktual | Terlambat |
+| :--- | ---: | ---: | ---: | ---: |
+| First Class | 1 hari | 2,00 hari | 2 hari | **100,0%** |
+| Second Class | 2 hari | 3,99 hari | 2–6 hari | **79,8%** |
+| Same Day | 0 hari | 0,48 hari | 0–1 hari | 47,9% |
+| Standard Class | 4 hari | 3,99 hari | 2–6 hari | 39,8% |
+
+- **First Class** konsisten 2 hari. Masalahnya ada pada janji, bukan pada kecepatan yang berubah-ubah.
+- **Second Class** tidak lebih cepat daripada Standard Class. Rata-rata dan rentangnya sama, hanya janjinya yang lebih ketat.
+- **Tidak ada pola musiman.** Keterlambatan per bulan kalender hanya bergerak antara 54,1% dan 55,8% (semua pesanan).
+
+*(Query 6b, 14, 15)*
+
+## Temuan 3: Kerugian tersebar merata dan penyebabnya belum terlihat
+
+Sebanyak 18,7% item merugi, dengan total kerugian $3,88 juta. Faktor yang diuji tidak menjelaskannya:
+
+| Dugaan | Hasil uji | Kesimpulan |
+| :--- | :--- | :--- |
+| Diskon besar membuat item rugi | Item rugi 18,4% pada diskon 0% dan 18,5% pada diskon 25% | Tidak didukung data |
+| Pesanan rugi lebih sering terlambat | 55,2% terlambat pada pesanan rugi, 54,7% pada pesanan lain | Tidak ada hubungan berarti |
+| Ada wilayah yang merugi | Seluruh 23 wilayah untung, dengan margin 9,9–13,5% | Tidak ada |
+| Ada segmen yang lebih buruk | Margin Consumer 10,9%, Corporate 10,8%, Home Office 10,6% | Hampir sama |
+
+- Sebanyak **7.678 pesanan** rugi sekaligus terlambat. Jika keduanya tidak berhubungan, jumlah yang diharapkan sekitar 7.625. Jadi ini bukan kelompok risiko khusus.
+- Diskon tetap mengurangi nilai yang diterima, dengan total $3,73 juta. Jumlah unit per item sama (sekitar 2,13) di semua tingkat diskon, sehingga tidak terlihat bahwa diskon menambah unit per item.
+- Hanya tiga produk yang total profitnya negatif: *SOLE E35 Elliptical* (-$965), *Bushnell Pro X7 Rangefinder* (-$256), dan *SOLE E25 Elliptical* (-$170). Masing-masing hanya punya 10–15 transaksi, terlalu sedikit untuk disimpulkan.
+
+*(Query 3, 4, 7, 8, 16, 17)*
+
+## Temuan 4: Dugaan fraud terpusat pada metode pembayaran, bukan pasar
+
+- Seluruh **1.488 pesanan** `SUSPECTED_FRAUD` (nilai kotor $825.935) memakai metode `TRANSFER`. Ini setara 8,2% dari pesanan `TRANSFER`, sedangkan metode lain 0%.
+- Eropa punya kasus terbanyak (426) karena pesanannya memang paling banyak. Tingkatnya mirip di semua pasar: 2,1% di Pacific Asia hingga 2,4% di USCA.
+- Tidak ada pesanan ini yang dikirim. Nilai $825.935 adalah **transaksi yang tertahan**, bukan kerugian yang terbukti.
+
+*(Query 9a, 9b, 18a, 18b)*
+
+## Gambaran profit
+
+- **Pasar:** Europe ($1,17 juta) dan LATAM ($1,12 juta) menyumbang 58% profit, diikuti Pacific Asia ($0,86 juta), USCA ($0,56 juta), dan Africa ($0,25 juta).
+- **Kategori dengan profit terendah** tidak otomatis buruk. *Toys* dan *CDs* hanya terjual pada 11 dan 6 hari, tetapi marginnya 14,8% dan 12,5%, di atas rata-rata. Yang benar-benar tipis adalah *Strength Training* (0,6%) dan *As Seen on TV!* (3,5%), keduanya sudah berhenti terjual.
 
 ---
 
-### 3. Kategori Produk Berkinerja Tinggi vs Marjinal
-* **Kategori Penopang Penjualan (Top Sales)**:
-  * *Fishing* ($6,93 Juta), *Cleats* ($4,43 Juta), *Camping & Hiking* ($4,12 Juta), *Cardio Equipment* ($3,69 Juta), dan *Women's Apparel* ($3,15 Juta).
-* **Kategori Berprofit Marjinal (10 Terendah)**:
-  * Kategori seperti *Strength Training* ($332,3 profit), *CDs* ($383,8), *As Seen on TV!* ($714,4), *Books* ($883), dan *Toys* ($900,7) menghasilkan volume dan margin yang sangat tipis dan berpotensi membebani biaya pergudangan (*inventory holding cost*).
-* **Produk Merugi (Negative Profit)**:
-  * Terdapat produk spesifik yang menghasilkan akumulasi kerugian akibat pemberian diskon berlebih atau penetapan harga jual di bawah biaya pemenuhan (*fulfillment cost*), seperti `SOLE E35 Elliptical` pada kategori *Strength Training* (rugi bersih -$965,12).
+## Rekomendasi
 
----
+| Prioritas | Tindakan | Dasar | Ukuran keberhasilan |
+| :---: | :--- | :--- | :--- |
+| 1 | **Pastikan penyebab pergantian katalog** bersama tim produk dan pemilik data sebelum mengambil keputusan stok atau gudang. | Temuan 1 | Penyebab terkonfirmasi, nilai per pesanan dipantau bulanan |
+| 2 | **Ubah janji First Class menjadi 2 hari**, atau perbaiki prosesnya jika 1 hari wajib secara komersial. | Temuan 2 | Keterlambatan total turun ke sekitar 42% |
+| 3 | **Tinjau ulang Second Class.** Percepat prosesnya agar berbeda dari Standard, atau samakan janjinya menjadi 4 hari. | Temuan 2 | Keterlambatan Second Class turun dari 80% ke sekitar 40% |
+| 4 | **Telusuri komponen biaya item rugi** sebelum mengubah kebijakan diskon. Perlu data harga pokok dan ongkos kirim. | Temuan 3 | Penyebab utama kerugian $3,88 juta teridentifikasi |
+| 5 | **Perketat verifikasi pembayaran `TRANSFER`** di semua pasar, misalnya konfirmasi dana sebelum pesanan diproses. | Temuan 4 | Tingkat dugaan fraud `TRANSFER` turun dari 8,2% |
+| 6 | **Pisahkan pengiriman batal dari KPI** penjualan, profit, dan keterlambatan. | KPI utama | Satu definisi KPI di semua laporan |
 
-### 4. Manajemen Risiko: Double Risk & Penipuan (Fraud)
-* **Double Risk Orders**:
-  * **7.678 pesanan unik (11,68%)** mencatat transaksi bernilai profit negatif dan sekaligus mengalami keterlambatan pengiriman. Kondisi ini merupakan skenario terburuk bagi e-commerce (*kehilangan margin uang dan mengecewakan pelanggan secara bersamaan*).
-* **Deteksi Transaksi Mencurigakan (`SUSPECTED_FRAUD`)**:
-  * Total **1.488 pesanan** terindikasi fraud dengan nilai kotor **$825.934,94**.
-  * Pasar dengan frekuensi fraud tertinggi adalah **Europe** (426 pesanan, $252,3 rb) dan **LATAM** (398 pesanan, $237,2 rb), diikuti **Pacific Asia** (369 pesanan, $172,1 rb).
+Mengubah janji memperbaiki **ketepatan**, bukan kecepatan. Dampaknya pada penjualan tidak bisa diukur dari dataset ini dan perlu diuji bertahap.
 
----
+## Keterbatasan
 
-## 💡 Rekomendasi Bisnis & Rencana Aksi (Actionable Roadmap)
-
-### Rekomendasi 1: Kalibrasi Ulang SLA & Evaluasi Mitra Kurir Premium (Prioritas: Tinggi)
-* **Masalah**: Keterlambatan *First Class* mencapai 95,3% merusak reputasi brand dan memicu klaim pengembalian ongkos kirim.
-* **Tindakan**:
-  1. Sesuaikan estimasi target hari pengiriman (*scheduled shipping days*) pada sistem pemesanan online agar sesuai dengan realitas rantai pasok aktual (misal: tambah buffer 1–2 hari).
-  2. Lakukan audit performa dan negosiasi ulang kontrak Service Level Agreement (SLA) dengan operator logistik pihak ketiga (3PL). Tetapkan penalti kompensasi bagi keterlambatan pengiriman paket kelas ekspres.
-
-### Rekomendasi 2: Penerapan Kebijakan Batas Diskon Dinamis (Dynamic Discount Throttling)
-* **Masalah**: Produk bernilai tinggi seperti alat olahraga sering dijual merugi akibat diskon persentase tinggi yang memakan seluruh margin kotor.
-* **Tindakan**:
-  1. Pasang sistem validasi (*guardrail*) pada sistem checkout: diskon tidak boleh melebihi margin kotor produk (*floor price protection*).
-  2. Alihkan strategi promosi dari potongan harga langsung (*flat discount*) menjadi *bundled promotion* atau poin loyalitas untuk produk berbobot berat/biaya kirim tinggi.
-
-### Rekomendasi 3: Pengetatan Verifikasi Pembayaran & Deteksi Dini Fraud (Prioritas: Sedang)
-* **Masalah**: Potensi kebocoran pendapatan hingga ~$826 ribu akibat transaksi *suspected fraud*, terutama di kawasan Eropa dan Amerika Latin.
-* **Tindakan**:
-  1. Terapkan protokol verifikasi ketat (3D Secure, Address Verification Service/AVS) untuk pesanan bernilai di atas $500 pada gateway pembayaran di pasar Eropa dan LATAM.
-  2. Tahan proses *dispatch* logistik (*hold fulfillment*) selama 2–4 jam untuk pesanan dengan skor risiko tinggi guna memungkinkan verifikasi manual oleh tim *Risk & Compliance*.
-
-### Rekomendasi 4: Rasionalisasi Portofolio Produk & Optimalisasi Gudang
-* **Masalah**: Kategori dengan penjualan dan profit mikro mengikat ruang simpan dan modal kerja.
-* **Tindakan**:
-  1. Terapkan strategi *Just-in-Time* (JIT) atau sistem dropshipping untuk kategori dengan profit rendah (*Strength Training, CDs, Toys*).
-  2. Alokasikan kapasitas gudang utama di Western Europe dan Central America untuk produk perputaran cepat (*fast-moving, high-margin*) seperti *Fishing, Cleats*, dan *Camping & Hiking*.
-
----
-
-## 🎯 Kesimpulan
-DataCo memiliki fondasi pasar internasional yang kuat dengan profitabilitas rata-rata 10,8%. Namun, efisiensi operasional logistik—khususnya pemenuhan janji layanan pengiriman cepat—merupakan area pembenahan paling mendesak. Dengan merevisi SLA kurir, membatasi diskon yang menggerus profit, dan memperketat filter deteksi fraud, DataCo dapat mempertahankan loyalitas pelanggan sekaligus menaikkan margin laba secara signifikan.
+- Dataset tidak memuat harga pokok, ongkos kirim, biaya gudang, kepuasan pelanggan, atau hasil investigasi fraud.
+- Simulasi janji pengiriman memakai data historis dan menganggap kinerja pengiriman tidak berubah.
+- Sebagian pola terlalu rapi untuk data operasional biasa. Lama pengiriman Second dan Standard Class tersebar hampir rata dari 2 sampai 6 hari, dan setiap tingkat diskon punya jumlah item yang nyaris sama. Dataset ini mungkin sebagian disimulasikan, jadi perlakukan hasilnya sebagai latihan analisis.
+- Persentase keterlambatan dihitung per item, bukan per pesanan.

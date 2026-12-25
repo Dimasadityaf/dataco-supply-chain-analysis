@@ -48,3 +48,6 @@ ENV/
 # OS
 .DS_Store
 Thumbs.db
+
+# Referensi pribadi, bukan hasil proyek
+contoh_*.jpeg

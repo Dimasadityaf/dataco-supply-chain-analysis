@@ -28,7 +28,7 @@ FROM ranked_products
 WHERE loss_rank <= 5
 ORDER BY category_name, loss_rank, product_name;
 
--- 8. Jumlah pesanan unik yang sekaligus memiliki profit item negatif
+-- 8. Jumlah pesanan unik yang total profitnya negatif
 -- dan setidaknya satu item berisiko terlambat.
 WITH order_risk AS (
     SELECT

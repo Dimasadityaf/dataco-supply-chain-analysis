@@ -2,7 +2,7 @@
 
 Analisis 180.519 item dari 65.752 pesanan e-commerce (Januari 2015 – Januari 2018) untuk mencari penyebab keterlambatan pengiriman, sumber kerugian, dan perubahan tren penjualan. Dikerjakan dengan Python, SQL, dan Looker Studio.
 
-📊 **[Dashboard interaktif](https://datastudio.google.com/reporting/594a9977-9064-4861-a246-9080e7188b60)** · 📽️ **[Slide presentasi (PDF)](docs/presentasi.pdf)** · 📑 **[Laporan bisnis lengkap](docs/kesimpulan_bisnis.md)** · 🗂️ **[Dataset asli (Kaggle)](https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis)**
+📊 **[Dashboard interaktif](https://datastudio.google.com/reporting/594a9977-9064-4861-a246-9080e7188b60)** · 📑 **[Laporan bisnis (PDF)](docs/laporan_bisnis.pdf)** · 📽️ **[Slide ringkas (PDF)](docs/presentasi.pdf)** · 📝 **[Laporan rinci](docs/kesimpulan_bisnis.md)** · 🗂️ **[Dataset asli (Kaggle)](https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis)**
 
 ## 🔍 Temuan Utama
 
@@ -74,8 +74,10 @@ sqlite3 dataco.db ".read sql/level5_validasi_temuan.sql"
 ├── dashboard/
 │   └── screenshot.png
 └── docs/
-    ├── kesimpulan_bisnis.md        # Laporan bisnis lengkap
-    ├── presentasi.pdf              # Slide presentasi (6 halaman)
+    ├── kesimpulan_bisnis.md        # Laporan rinci (teks)
+    ├── laporan_bisnis.pdf          # Laporan bisnis (10 halaman)
+    ├── laporan_bisnis.pptx         # Sumber laporan, bisa diedit
+    ├── presentasi.pdf              # Slide ringkas (6 halaman)
     └── presentasi.html             # Sumber slide
 ```
 

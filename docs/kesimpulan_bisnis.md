@@ -52,7 +52,7 @@
 - **Second Class** tidak lebih cepat daripada Standard Class. Rata-rata dan rentangnya sama, hanya janjinya yang lebih ketat.
 - **Tidak ada pola musiman.** Keterlambatan per bulan kalender hanya bergerak antara 54,1% dan 55,8% (semua pesanan).
 
-*(Query 6b, 14, 15)*
+*(Query 6b, 14, 15, 15b, 15c)*
 
 ## Temuan 3: Kerugian tersebar merata dan penyebabnya belum terlihat
 
@@ -69,7 +69,7 @@ Sebanyak 18,7% item merugi, dengan total kerugian $3,88 juta. Faktor yang diuji 
 - Diskon tetap mengurangi nilai yang diterima, dengan total $3,73 juta. Jumlah unit per item sama (sekitar 2,13) di semua tingkat diskon, sehingga tidak terlihat bahwa diskon menambah unit per item.
 - Hanya tiga produk yang total profitnya negatif: *SOLE E35 Elliptical* (-$965), *Bushnell Pro X7 Rangefinder* (-$256), dan *SOLE E25 Elliptical* (-$170). Masing-masing hanya punya 10–15 transaksi, terlalu sedikit untuk disimpulkan.
 
-*(Query 3, 4, 7, 8, 16, 17)*
+*(Query 3, 4, 7, 8, 16, 16b, 17)*
 
 ## Temuan 4: Dugaan fraud terpusat pada metode pembayaran, bukan pasar
 

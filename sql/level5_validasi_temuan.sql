@@ -98,6 +98,40 @@ WHERE o.delivery_status <> 'Shipping canceled'
 GROUP BY o.shipping_mode, p.promised_days
 ORDER BY o.shipping_mode, p.promised_days;
 
+-- 15b. Skenario janji: total item terlambat bila janji First dan Second Class diubah.
+WITH scenario(scenario_name, first_class_days, second_class_days) AS (
+    VALUES ('1 Kini', 1, 2), ('2 Bertahap', 2, 2), ('3 Menengah', 2, 3), ('4 Penuh', 2, 4)
+)
+SELECT
+    s.scenario_name,
+    s.first_class_days,
+    s.second_class_days,
+    SUM(o.days_for_shipping_real > CASE o.shipping_mode
+        WHEN 'First Class' THEN s.first_class_days
+        WHEN 'Second Class' THEN s.second_class_days
+        ELSE o.days_for_shipment_scheduled END) AS late_items,
+    ROUND(100.0 * AVG(o.days_for_shipping_real > CASE o.shipping_mode
+        WHEN 'First Class' THEN s.first_class_days
+        WHEN 'Second Class' THEN s.second_class_days
+        ELSE o.days_for_shipment_scheduled END), 2) AS late_delivery_percentage
+FROM orders AS o
+CROSS JOIN scenario AS s
+WHERE o.delivery_status <> 'Shipping canceled'
+GROUP BY s.scenario_name, s.first_class_days, s.second_class_days
+ORDER BY s.scenario_name;
+
+-- 15c. Porsi item, keterlambatan, dan profit tiap mode pengiriman.
+SELECT
+    shipping_mode,
+    ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS item_share_percentage,
+    ROUND(100.0 * SUM(late_delivery_risk) / SUM(SUM(late_delivery_risk)) OVER (), 2) AS late_share_percentage,
+    ROUND(SUM(order_profit_per_order), 2) AS total_profit,
+    ROUND(100.0 * SUM(order_profit_per_order) / SUM(SUM(order_profit_per_order)) OVER (), 2) AS profit_share_percentage
+FROM orders
+WHERE delivery_status <> 'Shipping canceled'
+GROUP BY shipping_mode
+ORDER BY late_share_percentage DESC;
+
 -- 16. Apakah diskon besar membuat item lebih sering rugi?
 SELECT
     order_item_discount_rate,
@@ -109,6 +143,13 @@ SELECT
 FROM orders
 GROUP BY order_item_discount_rate
 ORDER BY order_item_discount_rate;
+
+-- 16b. Total kerugian dari item rugi dan total potongan diskon.
+SELECT
+    ROUND(100.0 * AVG(order_profit_per_order < 0), 2) AS loss_item_percentage,
+    ROUND(SUM(MIN(order_profit_per_order, 0)), 2) AS total_loss,
+    ROUND(SUM(order_item_discount), 2) AS total_discount
+FROM orders;
 
 -- 17. Apakah pesanan rugi lebih sering terlambat? Bandingkan jumlah aktual
 -- dengan jumlah yang diharapkan bila keduanya tidak berhubungan.

@@ -18,7 +18,7 @@
 | Margin profit | 10,8% | 10,8% |
 | Item terlambat | 54,8% | **57,3%** |
 
-*Pengiriman batal* mencakup seluruh pesanan berstatus `CANCELED` dan `SUSPECTED_FRAUD`. Barangnya tidak dikirim, tetapi dataset tetap mencatat penjualan, profit, dan status "tidak terlambat". Karena itu, analisis pengiriman di laporan ini memakai kolom kanan. Dashboard memakai kolom kiri. *(Query 10)*
+*Pengiriman batal* mencakup seluruh pesanan berstatus `CANCELED` dan `SUSPECTED_FRAUD`. Barangnya tidak dikirim, tetapi dataset tetap mencatat penjualan, profit, dan status "tidak terlambat". Karena itu, analisis pengiriman di laporan ini dan seluruh dashboard memakai kolom kanan. *(Query 10)*
 
 ---
 

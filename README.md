@@ -16,7 +16,7 @@ Analisis 180.519 item dari 65.752 pesanan e-commerce (Januari 2015 – Januari 2
 
 [![Supply Chain & Profitability Dashboard](dashboard/screenshot.png)](https://datastudio.google.com/reporting/594a9977-9064-4861-a246-9080e7188b60)
 
-> **Cara membaca:** dashboard menghitung semua pesanan, termasuk yang pengirimannya batal, sehingga keterlambatannya 54,8%. Laporan mengeluarkan pengiriman batal dan mendapat 57,3%. Data berakhir 31 Januari 2018 walaupun filter tanggal menampilkan Agustus 2018.
+> **Cara membaca:** dashboard tidak menghitung pesanan yang pengirimannya batal, sehingga angkanya sama dengan kolom "Tanpa pengiriman batal" di [laporan bisnis](docs/kesimpulan_bisnis.md#kpi-utama). Jika semua pesanan dihitung, keterlambatannya 54,8%. Nilai uang dalam dolar AS (jt = juta, rb = ribu).
 
 ## 🎯 Pertanyaan Bisnis & Jawaban
 
